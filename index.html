@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1a1208">
+  <title>Cigar Soldier vs. Mad Bottles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" width="960" height="540" tabindex="0"></canvas>
+
+    <div id="hud" class="hud hidden">
+      <div class="hud-row">
+        <div class="hud-block">
+          <span class="hud-label">LIVES</span>
+          <span id="lives" class="hud-value">♥ ♥ ♥</span>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">SCORE</span>
+          <span id="score" class="hud-value">0</span>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">COMBO</span>
+          <span id="combo" class="hud-value">×1</span>
+        </div>
+        <div class="hud-block">
+          <span class="hud-label">WORLD</span>
+          <span id="world" class="hud-value">1-1</span>
+        </div>
+      </div>
+      <div id="powerup-bar" class="powerup-bar"></div>
+      <div id="combo-banner" class="combo-banner"></div>
+    </div>
+
+    <div id="title-screen" class="overlay">
+      <h1 class="title"><span class="t1">CIGAR</span><span class="t2">SOLDIER</span></h1>
+      <p class="subtitle">vs. the mad beer bottles</p>
+      <button id="btn-start" class="big-btn">START</button>
+      <div class="controls-hint">
+        <p>WASD / Arrows — Move &nbsp; • &nbsp; Space — Jump</p>
+        <p>X — Smoke Ring (with cigar) &nbsp; • &nbsp; C — Grenade &nbsp; • &nbsp; P — Pause</p>
+        <p class="dim">Gamepad &amp; touch supported</p>
+      </div>
+    </div>
+
+    <div id="pause-screen" class="overlay hidden">
+      <h2>PAUSED</h2>
+      <button id="btn-resume" class="big-btn">RESUME</button>
+      <button id="btn-mute" class="small-btn">♪ MUTE</button>
+      <button id="btn-restart" class="small-btn">RESTART</button>
+    </div>
+
+    <div id="gameover-screen" class="overlay hidden">
+      <h2>GAME OVER</h2>
+      <p id="final-score">Score: 0</p>
+      <div id="highscores"></div>
+      <button id="btn-retry" class="big-btn">TRY AGAIN</button>
+    </div>
+
+    <div id="win-screen" class="overlay hidden">
+      <h2>VICTORY!</h2>
+      <p class="subtitle">The brewery has fallen.</p>
+      <p id="win-score">Final Score: 0</p>
+      <button id="btn-replay" class="big-btn">PLAY AGAIN</button>
+    </div>
+
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button class="tbtn" data-action="left">◀</button>
+        <button class="tbtn" data-action="right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button class="tbtn" data-action="attack">X</button>
+        <button class="tbtn" data-action="jump">▲</button>
+        <button class="tbtn" data-action="grenade">●</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
