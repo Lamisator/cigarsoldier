@@ -71,6 +71,8 @@ function loadLevel(idx) {
 
   audio.playMusic(def.musicTrack);
   toast(def.title || '');
+  // Hint follows the title.
+  if (def.hint) setTimeout(() => toast(def.hint, 3), 1800);
   resetComboBanner();
 }
 
@@ -458,5 +460,10 @@ function render() {
 
 // Ensure the audio context can resume on first interaction (browsers block autoplay).
 window.addEventListener('pointerdown', () => audio.resume(), { once: true });
+
+// Debug hook for headless tests. Harmless in production; gated by a hash.
+if (location.hash === '#debug') {
+  window.__game = { state, loadLevel, startGame };
+}
 
 requestAnimationFrame((t) => { last = t; frame(t); });
