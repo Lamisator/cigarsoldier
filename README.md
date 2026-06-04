@@ -6,7 +6,11 @@ collect powerups, and beat the giant beer-mug boss at the end of world 3.
 
 ![title](docs/title.png) <!-- optional -->
 
-## How to run
+- **Repository**: <https://github.com/Lamisator/cigarsoldier>
+- **Live build**: deployed via `deploy.sh` to a private server, exposed
+  through a reverse proxy on `127.0.0.1:8680`.
+
+## How to run locally
 
 The project ships with a `docker-compose.yml` that serves the game via
 Nginx with a **bind-mount** (no rebuild needed when you edit code):
@@ -79,7 +83,11 @@ Touch controls auto-appear on touch devices.
 
 ```
 .
-├── docker-compose.yml      # Nginx + bind-mount on port 8080
+├── docker-compose.yml      # Local dev: Nginx + bind-mount on port 8080
+├── deploy.sh               # Production deploy: rsync + remote docker compose
+├── .env.deploy.example     # Template for deploy variables
+├── .env.deploy             # Real deploy variables (git-ignored)
+├── .claude/skills/deploy/  # /deploy slash-command skill for Claude Code
 ├── index.html              # Single HTML entry
 ├── style.css               # HUD, overlays, touch buttons
 ├── src/
@@ -94,8 +102,66 @@ Touch controls auto-appear on touch devices.
 │   ├── hud.js              # HUD updates, score / highscores
 │   ├── sprites.js          # All sprites drawn procedurally to canvases
 │   └── config.js           # Tunables (gravity, player speed, tile size)
+├── assets/                 # Placeholder dirs (sprites/bg/music/sfx)
+├── levels/                 # Reserved for external level data
 └── README.md
 ```
+
+## Deployment
+
+The game is deployed as a static site behind a reverse proxy. The
+container itself only listens on the loopback interface of the target
+host, so the proxy is responsible for TLS and public exposure.
+
+### One-time setup
+
+1. Copy the template and fill in your values:
+
+   ```bash
+   cp .env.deploy.example .env.deploy
+   ```
+
+   Variables:
+
+   | Name          | Purpose                                              |
+   |---------------|------------------------------------------------------|
+   | `DEPLOY_HOST` | SSH hostname of the target server                    |
+   | `DEPLOY_USER` | SSH user (the deploy needs `docker` access)          |
+   | `DEPLOY_PATH` | Absolute path on the server to sync the game into    |
+   | `SSH_KEY`     | Path to the private key used for the SSH connection  |
+   | `REMOTE_BIND` | Host interface to bind on the server (`127.0.0.1`)   |
+   | `REMOTE_PORT` | Host port to bind on the server (`8680`)             |
+
+   `.env.deploy` is git-ignored — never commit it.
+
+2. Make sure the server has Docker + the `docker compose` plugin, and that
+   the SSH user can run `docker compose up -d` without sudo prompting.
+
+### Deploying
+
+From the repo root:
+
+```bash
+./deploy.sh
+```
+
+…or, inside Claude Code:
+
+```
+/deploy
+```
+
+The script:
+
+1. `rsync`s the game files (everything except `.git/`, the env files, the
+   deploy script, and the local `docker-compose.yml`) to
+   `${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}`.
+2. Writes a fresh `docker-compose.yml` on the server that binds nginx to
+   `${REMOTE_BIND}:${REMOTE_PORT}`.
+3. Runs `docker compose up -d --remove-orphans` on the server.
+
+Point the reverse proxy at `http://${REMOTE_BIND}:${REMOTE_PORT}` (default
+`http://127.0.0.1:8680`).
 
 ## Credits & licenses
 
